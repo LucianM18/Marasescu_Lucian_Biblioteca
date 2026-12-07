@@ -23,6 +23,17 @@ public static class LibraryApi
     {
         var books = app.MapGroup("/api/v2/books").WithTags("Books · Minimal API");
 
+        app.MapGet("/api/v2/recommendations/{readerId:int}", async (
+            int readerId, int? top, Biblioteca.Services.RecommendationService recommendations) =>
+        {
+            if (readerId <= 0)
+                return Results.BadRequest("readerId trebuie să fie un număr pozitiv.");
+            if (top > 20)
+                return Results.BadRequest("top poate fi cel mult 20.");
+
+            return Results.Ok(await recommendations.RecommendAsync(readerId, top ?? 5));
+        }).WithTags("Recommendations");
+
         // Lista cartilor
         books.MapGet("/", async (string? genre, int? page, LibraryContext db) =>
         {

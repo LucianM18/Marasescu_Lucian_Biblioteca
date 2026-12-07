@@ -1,6 +1,7 @@
 
 using Biblioteca.Data;
 using Biblioteca.Api;
+using Biblioteca.Services;
 using Microsoft.EntityFrameworkCore;
 using Scalar.AspNetCore;
 using Microsoft.Extensions.AI;
@@ -26,6 +27,9 @@ builder.Services
         filePath: "MLModels/BookRecommender.zip",
         watchForChanges: true);
 
+builder.Services.AddGrpc();
+builder.Services.AddScoped<RecommendationService>();
+
 builder.Services.AddValidation();
 
 // Configurare Ollama
@@ -40,6 +44,7 @@ builder.Services.AddOpenApi();
 
 var app = builder.Build();
 
+app.MapGrpcService<RecommenderGrpcService>();
 app.MapLibraryApi();
 
 // Endpoint pentru recomandarea unei carti
