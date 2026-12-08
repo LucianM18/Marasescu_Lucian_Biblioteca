@@ -29,6 +29,9 @@ builder.Services
 
 builder.Services.AddGrpc();
 builder.Services.AddScoped<RecommendationService>();
+builder.Services.AddMcpServer()
+    .WithHttpTransport()
+    .WithToolsFromAssembly();
 
 builder.Services.AddValidation();
 
@@ -45,6 +48,7 @@ builder.Services.AddOpenApi();
 var app = builder.Build();
 
 app.MapGrpcService<RecommenderGrpcService>();
+app.MapMcp("/mcp");
 app.MapLibraryApi();
 
 // Endpoint pentru recomandarea unei carti
