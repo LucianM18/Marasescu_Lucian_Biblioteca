@@ -7,13 +7,16 @@ using Biblioteca.Models;
 public class BooksController : Controller
 {
     private readonly LibraryContext _context;
+    private readonly DocumentIndex _index;
     private readonly ILogger<BooksController> _logger;
 
     public BooksController(
     LibraryContext context,
+    DocumentIndex index,
     ILogger<BooksController> logger)
     {
         _context = context;
+        _index = index;
         _logger = logger;
     }
 
@@ -71,6 +74,7 @@ public class BooksController : Controller
         {
             _context.Add(book);
             await _context.SaveChangesAsync();
+            await _index.IndexBookAsync(_context, book.ID);
             return RedirectToAction(nameof(Index));
         }
         return View(book);
@@ -114,8 +118,18 @@ public class BooksController : Controller
 
         if (ModelState.IsValid)
         {
-            _context.Update(book);
+            var existingBook = await _context.Book.FindAsync(id);
+            if (existingBook is null)
+            {
+                return NotFound();
+            }
+
+            existingBook.Title = book.Title;
+            existingBook.Price = book.Price;
+            existingBook.AuthorID = book.AuthorID;
+            existingBook.GenreID = book.GenreID;
             await _context.SaveChangesAsync();
+            await _index.IndexBookAsync(_context, existingBook.ID);
 
             return RedirectToAction(nameof(Index));
         }
@@ -146,6 +160,11 @@ public class BooksController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteConfirmed(int? id)
     {
+        if (id is null)
+        {
+            return NotFound();
+        }
+
         var book = await _context.Book.FindAsync(id);
         if (book != null)
         {
@@ -153,6 +172,7 @@ public class BooksController : Controller
         }
 
         await _context.SaveChangesAsync();
+        await _index.RemoveBookAsync(id.Value);
         return RedirectToAction(nameof(Index));
     }
 
