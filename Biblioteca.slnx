@@ -1,5 +1,6 @@
 <Solution>
   <Project Path="Biblioteca.Agent/Biblioteca.Agent.csproj" />
   <Project Path="Biblioteca.Client/Biblioteca.Client.csproj" />
+  <Project Path="Biblioteca.Embeddings/Biblioteca.Embeddings.csproj" />
   <Project Path="Biblioteca/Biblioteca.csproj" />
 </Solution>
